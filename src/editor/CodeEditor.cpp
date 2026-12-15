@@ -20,7 +20,7 @@ public:
             auto rect = editor->blockBoundingGeometry(block).translated(editor->contentOffset());
             if (rect.top() > event->rect().bottom())
                 break;
-            p.setPen(block.blockNumber() == active ? QColor("#b5acff") : QColor("#77849c"));
+            p.setPen(block.blockNumber() == active ? QColor("#7be4c5") : QColor("#898989"));
             p.drawText(0, qRound(rect.top()), width()-16, editor->fontMetrics().height(),
                        Qt::AlignRight | Qt::AlignVCenter, QString::number(block.blockNumber()+1));
             block = block.next();
@@ -34,10 +34,10 @@ CodeEditor::CodeEditor(QWidget *parent) : QPlainTextEdit(parent), gutter(new Gut
     choices = new QListWidget(viewport());
     choices->setFocusPolicy(Qt::NoFocus);
     choices->setStyleSheet(R"(
-        QListWidget { background:#222b40; color:#e4e9f5; border:1px solid #536385;
+        QListWidget { background:#292929; color:#eeeeee; border:1px solid #484848;
                       font:14px "Segoe UI", "DejaVu Sans"; }
         QListWidget::item { padding:6px 10px; }
-        QListWidget::item:selected { background:#594ab8; color:white; }
+        QListWidget::item:selected { background:#276052; color:white; }
     )");
     choices->hide();
     connect(choices, &QListWidget::itemClicked, this, &CodeEditor::acceptChoice);
@@ -47,7 +47,7 @@ CodeEditor::CodeEditor(QWidget *parent) : QPlainTextEdit(parent), gutter(new Gut
     connect(horizontalScrollBar(), &QScrollBar::valueChanged, choices, &QWidget::hide);
     setFrameShape(QFrame::NoFrame);
     setLineWrapMode(NoWrap);
-    document()->setDocumentMargin(10);
+    document()->setDocumentMargin(16);
     QFont font;
     font.setFamilies({"JetBrains Mono", "Consolas", "DejaVu Sans Mono", "Menlo"});
     font.setStyleHint(QFont::Monospace);
@@ -65,7 +65,7 @@ void CodeEditor::highlight()
     QTextEdit::ExtraSelection line;
     line.cursor = textCursor();
     line.cursor.clearSelection();
-    line.format.setBackground(QColor("#242b3c"));
+    line.format.setBackground(QColor("#2b2b2b"));
     line.format.setProperty(QTextFormat::FullWidthSelection, true);
     setExtraSelections({line});
     gutter->update();

@@ -16,8 +16,10 @@ Terminal::Terminal(QWidget *parent) : QDockWidget("Терминал",parent)
     setFeatures(DockWidgetClosable);
     auto panel = new QWidget;
     auto layout = new QVBoxLayout(panel);
+    layout->setContentsMargins(18,6,18,8);
+    layout->setSpacing(8);
     auto head = new QHBoxLayout;
-    head->addWidget(new QLabel("ТЕРМИНАЛ"));
+    head->addWidget(new QLabel("Терминал"));
     head->addStretch();
     exportButton = new QPushButton("Сохранить программу…");
     exportButton->setEnabled(false);
@@ -38,6 +40,7 @@ Terminal::Terminal(QWidget *parent) : QDockWidget("Терминал",parent)
     input = new QLineEdit;
     input->setPlaceholderText("Ввод программы · Enter для отправки");
     send = new QPushButton("Отправить");
+    send->setObjectName("send");
     eof = new QPushButton("EOF");
     eof->setToolTip("Завершить ввод");
     row->addWidget(input);
@@ -46,12 +49,18 @@ Terminal::Terminal(QWidget *parent) : QDockWidget("Терминал",parent)
     layout->addLayout(row);
     setWidget(panel);
     setStyleSheet(R"(
-        QDockWidget, QWidget { background:#202636; color:#bcd3ec; }
-        QPlainTextEdit, QLineEdit { background:#111622; color:#b2f3d9; padding:5px;
-            border:1px solid #343e56; font: 14px "Consolas", "DejaVu Sans Mono"; }
-        QPushButton { background:#343e56; padding:5px 10px; border-radius:4px; }
-        QPushButton:hover { background:#4a5775; }
-        QPushButton:disabled, QLineEdit:disabled { color:#8390aa; }
+        QDockWidget, QWidget { background:#212121; color:#d5d5d5; }
+        QLabel { color:#eee; font-size:14px; font-weight:600; }
+        QPlainTextEdit { background:#191919; color:#d5efe6; padding:7px; border:none;
+            border-radius:12px; font:14px "Consolas", "DejaVu Sans Mono"; }
+        QLineEdit { background:#303030; color:#fafafa; padding:9px 16px; border-radius:18px;
+            border:1px solid #414141; font-size:14px; }
+        QLineEdit:focus { border-color:#777; }
+        QPushButton { background:transparent; color:#ccc; padding:6px 9px; border-radius:8px; font-size:13px; }
+        QPushButton:hover { background:#383838; }
+        QPushButton#send { background:#eee; color:#161616; border-radius:18px; padding:10px 15px; }
+        QPushButton#send:disabled { background:#333; color:#999; }
+        QPushButton:disabled, QLineEdit:disabled { color:#8e8e8e; }
     )");
     stopAction = new QAction("Стоп",this);
     stopAction->setShortcut(QKeySequence("Shift+F5"));

@@ -1,4 +1,6 @@
 #include "MainWindow.h"
+#include <QPushButton>
+#include <QToolButton>
 #include "compiler/Terminal.h"
 #include <QTextBlock>
 #include <QLineEdit>
@@ -27,6 +29,42 @@ class EditorTests : public QObject {
         });
     }
 private slots:
+    void interfaceLayout() {
+        QSettings().remove("sidebar");
+        MainWindow w;
+        w.resize(1100,720);
+        w.show();
+        QVERIFY(QTest::qWaitForWindowActive(&w));
+        auto sidebar = w.findChild<QDockWidget *>("sidebar");
+        auto welcome = w.findChild<QWidget *>("welcome");
+        auto e = static_cast<QPlainTextEdit *>(w.centralWidget());
+        QVERIFY(sidebar->isVisible());
+        QVERIFY(welcome->isVisible());
+        QTest::mouseClick(w.findChild<QPushButton *>("primary"), Qt::LeftButton);
+        QVERIFY(!welcome->isVisible());
+        QVERIFY(e->toPlainText().contains("#include <iostream>"));
+        QTest::keyClick(e,Qt::Key_B,Qt::ControlModifier);
+        QVERIFY(!sidebar->isVisible());
+        QTest::keyClick(e,Qt::Key_B,Qt::ControlModifier);
+        QVERIFY(sidebar->isVisible());
+        auto path = dir.filePath("first.cpp");
+        QVERIFY(w.saveTo(path));
+        QTest::keyClick(e,Qt::Key_N,Qt::ControlModifier);
+        QVERIFY(e->toPlainText().isEmpty());
+        QCoreApplication::processEvents();
+        for (auto b : sidebar->findChildren<QToolButton *>()) {
+            if (b->isVisible() && b->toolTip()==path) {
+                QTest::mouseClick(b,Qt::LeftButton);
+                break;
+            }
+        }
+        QVERIFY(e->toPlainText().contains("#include <iostream>"));
+        w.resize(550,390);
+        QVERIFY(!sidebar->isVisible());
+        QVERIFY(w.findChild<QToolButton *>("run")->isVisible());
+        w.resize(1100,720);
+        QVERIFY(sidebar->isVisible());
+    }
     void colors() {
         MainWindow w;
         auto e = static_cast<QPlainTextEdit *>(w.centralWidget());
